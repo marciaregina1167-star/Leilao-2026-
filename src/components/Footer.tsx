@@ -2,10 +2,16 @@
 
 import Link from 'next/link';
 import { Phone, Mail, MapPin, ShieldCheck, CreditCard, Gavel } from 'lucide-react';
+import { usePathname } from 'next/navigation';
 
 export default function Footer() {
+  const pathname = usePathname();
+
+  // Não mostrar o footer do site no painel admin
+  if (pathname.startsWith('/admin')) return null;
+
   return (
-    <footer className="bg-gray-900 text-white mt-20">
+    <footer className="bg-[#0b0e14] text-white pt-20 border-t border-white/5">
       <div className="max-w-[1400px] mx-auto px-6 py-24">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-16">
           {/* Brand Col */}

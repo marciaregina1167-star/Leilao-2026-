@@ -26,6 +26,18 @@ export default function UserDashboard() {
     loadData();
   }, []);
 
+  const updateNickname = async (name: string) => {
+    const { data: { user } } = await supabase.auth.getUser();
+    if (user) {
+      const { error } = await supabase.from('profiles').update({ nickname: name }).eq('id', user.id);
+      if (error) alert("Erro: " + error.message);
+      else {
+        alert("Apelido atualizado!");
+        setProfile({ ...profile, nickname: name });
+      }
+    }
+  };
+
   if (loading) return <div className="min-h-screen flex items-center justify-center font-black uppercase text-[10px] tracking-[0.3em] text-gray-300 animate-pulse">Carregando Perfil...</div>;
 
   return (
@@ -38,7 +50,7 @@ export default function UserDashboard() {
           </div>
           <div>
             <div className="flex items-center gap-3">
-              <h1 className="text-3xl font-black text-gray-900 uppercase tracking-tighter">Olá, {profile?.full_name?.split(' ')[0]}</h1>
+              <h1 className="text-3xl font-black text-gray-900 uppercase tracking-tighter">Olá, {profile?.nickname || profile?.full_name}</h1>
               {profile?.is_approved ? (
                 <span className="bg-green-100 text-green-700 text-[8px] font-black uppercase px-3 py-1 rounded-full flex items-center gap-1.5">
                   <ShieldCheck className="w-3 h-3" /> Habilitado
@@ -49,7 +61,16 @@ export default function UserDashboard() {
                 </span>
               )}
             </div>
-            <p className="text-gray-400 text-xs font-bold uppercase tracking-widest mt-1">Bem-vindo à sua central de arremates</p>
+            <div className="flex items-center gap-4 mt-2">
+               <input 
+                 type="text" 
+                 placeholder="Definir Apelido..." 
+                 className="text-[9px] font-black uppercase tracking-widest bg-gray-50 border border-gray-100 px-3 py-1.5 rounded-lg outline-none focus:ring-1 focus:ring-green-500 w-40"
+                 defaultValue={profile?.nickname}
+                 onBlur={(e) => e.target.value !== profile?.nickname && updateNickname(e.target.value)}
+               />
+               <p className="text-gray-400 text-[8px] font-bold uppercase tracking-widest italic">Este apelido aparecerá nos lances públicos</p>
+            </div>
           </div>
         </div>
         <div className="flex gap-4 w-full md:w-auto">

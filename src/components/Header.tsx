@@ -4,90 +4,85 @@ import { useState, useEffect } from 'react';
 import { supabase } from '@/lib/supabase';
 import Link from 'next/link';
 import { User, LayoutDashboard, Settings, Menu, X, ShieldAlert } from 'lucide-react';
-import { useRouter } from 'next/navigation';
+import { useRouter, usePathname } from 'next/navigation';
+
+import { useAuth } from '@/context/AuthContext';
 
 export default function Header() {
-  const [user, setUser] = useState<any>(null);
+  const { user } = useAuth();
   const [role, setRole] = useState<string | null>(null);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const router = useRouter();
+  const pathname = usePathname();
+
+  // Não mostrar o header do site no painel admin
+  if (pathname.startsWith('/admin')) return null;
 
   useEffect(() => {
-    async function getSession() {
-      const { data: { user } } = await supabase.auth.getUser();
-      setUser(user);
+    async function getRole() {
       if (user) {
-        // Busca forçada do role ignorando cache
         const { data } = await supabase.from('profiles').select('role').eq('id', user.id).single();
         setRole(data?.role || 'user');
-        console.log("Role atual detectado:", data?.role);
       }
     }
-    getSession();
-
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(async (_event, session) => {
-      setUser(session?.user || null);
-      if (session?.user) {
-        const { data } = await supabase.from('profiles').select('role').eq('id', session.user.id).single();
-        setRole(data?.role || 'user');
-      }
-    });
-
-    return () => subscription.unsubscribe();
-  }, []);
+    getRole();
+  }, [user]);
 
   return (
     <header className="bg-white border-b border-gray-100 sticky top-0 z-50">
-      <div className="max-w-[1400px] mx-auto px-6 h-20 flex items-center justify-between">
-        {/* Logo */}
+      <div className="max-w-[1400px] mx-auto px-6 h-24 flex items-center justify-between">
+        {/* Logo Identidade Real */}
         <Link href="/" className="flex-shrink-0">
           <img 
             src="https://autolandrini.com/imagens/logos/principal_07.png" 
-            alt="Auto Landrini" 
-            className="h-10 md:h-12 object-contain"
+            alt="Auto Landrini Logo" 
+            className="h-16 w-auto object-contain"
           />
         </Link>
 
-        {/* Desktop Nav */}
-        <nav className="hidden lg:flex items-center gap-8">
-          {['Início', 'Como Funciona', 'Sobre Nós', 'Fale Conosco'].map((link) => (
+        {/* Desktop Nav Fiel ao Site */}
+        <nav className="hidden lg:flex items-center gap-8 ml-20">
+          {[
+            { label: 'Início', href: '/' },
+            { label: 'Sobre Nós', href: '/sobre-nos' },
+            { label: 'Fale Conosco', href: '/fale-conosco' }
+          ].map((item) => (
             <Link 
-              key={link} 
-              href={link === 'Início' ? '/' : `/${link.toLowerCase().replace(/ /g, '-')}`} 
-              className="text-[10px] font-black uppercase text-gray-500 hover:text-green-600 transition-colors tracking-widest"
+              key={item.label} 
+              href={item.href} 
+              className={`relative text-[15px] font-bold text-gray-700 hover:text-gray-900 transition-colors ${pathname === item.href ? 'after:content-[""] after:absolute after:-bottom-1 after:left-0 after:w-full after:h-[2px] after:bg-[#00a83e]' : ''}`}
             >
-              {link}
+              {item.label}
             </Link>
           ))}
         </nav>
 
-        {/* Auth Actions */}
-        <div className="flex items-center gap-3">
-          {user ? (
-            <div className="flex items-center gap-4">
-              {/* Botão Admin Especial se for admin */}
-              {role === 'admin' ? (
-                <Link 
-                  href="/admin" 
-                  className="bg-gray-900 text-white px-6 py-2.5 rounded-xl font-black text-[10px] uppercase tracking-widest hover:bg-black transition-all shadow-xl flex items-center gap-2"
-                >
-                  <ShieldAlert className="w-4 h-4 text-green-500" />
-                  Painel Admin Master
-                </Link>
-              ) : (
-                <Link 
-                  href="/dashboard" 
-                  className="bg-green-600 text-white px-6 py-2.5 rounded-xl font-black text-[10px] uppercase tracking-widest hover:bg-green-700 transition-all shadow-lg shadow-green-600/20"
-                >
-                  Meu Painel
-                </Link>
-              )}
-              <button onClick={() => supabase.auth.signOut().then(() => router.push('/'))} className="text-[10px] font-black text-gray-400 uppercase hover:text-red-500">Sair</button>
-            </div>
+        {/* Auth Actions Estilo Referência */}
+        <div className="flex items-center gap-6">
+          {!user ? (
+            <>
+              <Link 
+                href="/cadastro" 
+                className="bg-[#00a83e] text-white px-8 py-3 rounded-lg font-black text-[11px] uppercase tracking-widest hover:bg-green-700 transition-all shadow-md"
+              >
+                Cadastre-se
+              </Link>
+              <Link 
+                href="/login" 
+                className="text-[#00a83e] font-black text-[11px] uppercase tracking-widest hover:text-green-700 transition-colors"
+              >
+                Login
+              </Link>
+            </>
           ) : (
-            <div className="flex items-center gap-2">
-              <Link href="/login" className="text-[10px] font-black uppercase text-gray-500 px-4">Entrar</Link>
-              <Link href="/cadastro" className="hidden sm:block bg-green-600 text-white px-8 py-3 rounded-xl font-black text-[10px] uppercase tracking-widest shadow-xl shadow-green-600/20">Cadastre-se</Link>
+            <div className="flex items-center gap-6">
+               {role === 'admin' && (
+                 <Link href="/admin" className="text-gray-900 font-black text-[11px] uppercase tracking-widest flex items-center gap-2">
+                   <ShieldAlert className="w-4 h-4 text-[#00a83e]" /> Painel Admin
+                 </Link>
+               )}
+               <Link href="/dashboard" className="text-gray-900 font-black text-[11px] uppercase tracking-widest">Minha Conta</Link>
+               <button onClick={() => supabase.auth.signOut().then(() => router.push('/'))} className="text-[11px] font-black text-gray-400 uppercase hover:text-red-500">Sair</button>
             </div>
           )}
         </div>

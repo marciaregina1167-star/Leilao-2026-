@@ -11,60 +11,65 @@ export default function LotCard({ lot }: LotCardProps) {
   const formatCurrency = (val: number) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(val);
 
   return (
-    <Link href={`/lote/${lot.id}`} className="group block">
-      <div className="bg-white rounded-[2rem] overflow-hidden border border-gray-100 shadow-sm hover:shadow-2xl transition-all duration-500 flex flex-col h-full">
-        {/* Imagem de Alta Fidelidade */}
-        <div className="relative aspect-[16/10] overflow-hidden">
-          <img 
-            src={lot.main_image || "https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?q=80&w=2070&auto=format&fit=crop"} 
-            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" 
-            alt={lot.title} 
-          />
-          <div className="absolute top-4 left-4">
-            <span className="bg-green-600 text-white text-[9px] font-black px-3 py-1.5 rounded-lg uppercase tracking-widest shadow-xl">Lote {lot.lot_number}</span>
-          </div>
-          <div className="absolute bottom-4 left-4 right-4">
-            <div className="bg-black/40 backdrop-blur-md border border-white/10 p-3 rounded-xl flex items-center justify-between text-white">
-              <div className="flex items-center gap-2">
-                <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
-                <span className="text-[10px] font-black uppercase tracking-widest">Leilão Online</span>
-              </div>
-              <span className="text-[9px] font-bold uppercase opacity-70">Encerra em 2d</span>
-            </div>
-          </div>
-        </div>
-
-        {/* Informações do Veículo */}
-        <div className="p-6 flex flex-col flex-grow space-y-4">
-          <div className="space-y-1">
-            <h3 className="text-md font-black text-gray-900 uppercase tracking-tight leading-tight line-clamp-2 min-h-[3rem]">{lot.title}</h3>
-            <div className="flex items-center gap-1.5 text-[9px] font-bold text-gray-400 uppercase tracking-widest">
-              <MapPin className="w-3 h-3 text-green-500" /> {lot.city || 'São Paulo'}, {lot.state || 'SP'}
-            </div>
-          </div>
-
-          <div className="flex items-center gap-4 py-3 border-y border-gray-50">
-            <div className="flex-1">
-              <p className="text-[8px] font-bold text-gray-300 uppercase tracking-widest">Ano</p>
-              <p className="text-[11px] font-black text-gray-700">{lot.year_fab}/{lot.year_model}</p>
-            </div>
-            <div className="flex-1 border-l border-gray-50 pl-4">
-              <p className="text-[8px] font-bold text-gray-300 uppercase tracking-widest">Combustível</p>
-              <p className="text-[11px] font-black text-gray-700 uppercase">{lot.fuel || 'Flex'}</p>
-            </div>
-          </div>
-
-          <div className="pt-2 flex justify-between items-end mt-auto">
-            <div className="space-y-0.5">
-              <p className="text-[9px] font-black text-green-600 uppercase tracking-widest">Lance Atual</p>
-              <p className="text-xl font-black text-gray-900 tracking-tighter">{formatCurrency(lot.current_price)}</p>
-            </div>
-            <div className="bg-green-600 text-white px-5 py-3 rounded-xl font-black text-[9px] uppercase tracking-widest group-hover:bg-gray-900 transition-colors flex items-center gap-2">
-              Dar Lance <ChevronRight className="w-3 h-3" />
-            </div>
-          </div>
+    <div className="bg-white rounded-2xl overflow-hidden border border-gray-100 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col h-full group">
+      {/* Imagem com Badge superior direito */}
+      <div className="relative aspect-[16/10] overflow-hidden">
+        <img 
+          src={lot.main_image || "https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?q=80&w=2070&auto=format&fit=crop"} 
+          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" 
+          alt={lot.title} 
+        />
+        {/* Badge superior direito (estilo referência) */}
+        <div className="absolute top-3 right-3 bg-white/95 backdrop-blur-sm border border-blue-100 text-[#2563eb] px-3 py-1.5 rounded-lg flex items-center gap-2 shadow-sm z-10">
+           <span className="text-[11px] font-black">{lot.auctions?.lots_count || lot.lots_count || 12} Lotes</span>
         </div>
       </div>
-    </Link>
+
+      {/* Faixa de Título e Código (Estilo Barra Cinza) */}
+      <div className="bg-[#8e9196] px-4 py-2 flex items-center justify-between text-white">
+        <span className="text-[10px] font-black uppercase tracking-tight truncate max-w-[70%]">
+          {lot.category_name || 'Recuperados de Financiamento'}
+        </span>
+        <span className="text-[10px] font-black uppercase tracking-tighter">
+          Cód. {lot.lot_number || lot.id.substring(0, 3)}
+        </span>
+      </div>
+
+      {/* Conteúdo Principal */}
+      <div className="p-5 space-y-5 flex-grow flex flex-col">
+        {/* Título do Veículo */}
+        <h3 className="text-[13px] font-black text-gray-900 uppercase tracking-tight leading-tight line-clamp-1">
+          {lot.title}
+        </h3>
+
+        {/* Grade de Abertura/Fechamento (Fiel ao Print) */}
+        <div className="grid grid-cols-2 gap-4">
+           <div>
+             <p className="text-[10px] font-black text-gray-900 uppercase mb-1">Abertura</p>
+             <p className="text-[11px] font-bold text-gray-400">{new Date(lot.start_date || Date.now()).toLocaleDateString('pt-BR')} - 09:00</p>
+           </div>
+           <div className="text-right">
+             <p className="text-[10px] font-black text-gray-900 uppercase mb-1">Fechamento</p>
+             <p className="text-[11px] font-bold text-gray-400">{new Date(lot.end_date || Date.now() + 604800000).toLocaleDateString('pt-BR')} - 09:30</p>
+           </div>
+        </div>
+
+        {/* Cronômetro (Fiel ao Print) */}
+        <div className="flex items-center justify-center gap-3 py-3 border-y border-gray-50">
+           <Clock className="w-5 h-5 text-[#00a83e]" />
+           <p className="text-[12px] font-black text-gray-900 tracking-tight">
+             6 dias <span className="font-bold text-gray-400">18 horas e 27 minutos</span>
+           </p>
+        </div>
+
+        {/* Botão de Lances (Fiel ao Print) */}
+        <Link 
+          href={`/lote/${lot.id}`}
+          className="w-full bg-[#00a83e] hover:bg-green-700 text-white py-4 rounded-xl font-black text-[12px] uppercase tracking-widest text-center transition-all shadow-md shadow-green-600/10 active:scale-95"
+        >
+          Aberto para Lances
+        </Link>
+      </div>
+    </div>
   );
 }
